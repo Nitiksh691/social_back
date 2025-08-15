@@ -1,0 +1,421 @@
+models
+
+// models/User.js
+import mongoose, { Mongoose } from "mongoose";
+
+const { Schema, model } = mongoose;
+
+const UserSchema = new Schema({
+  name: {
+    type: String,
+    required: true,
+  },
+  userName: {
+    type: String,
+    required: true,
+    unique:true
+  },
+  email: {
+    type: String,
+    required: true,
+    unique:true
+  },
+  password: {
+    type: String,
+    required: true,
+  },
+  profileImg: {
+    type: String,
+  },
+  bio:{
+    type:String
+  },
+  profession:{
+    type:String
+  },
+
+  following:[
+    {
+        type:mongoose.Schema.Types.ObjectId,
+        ref:"User"
+    }
+  ],
+  follower:[
+    {
+        type:mongoose.Schema.Types.ObjectId,
+        ref:"User"
+    }
+  ],
+  saved:[
+    {
+        type:mongoose.Schema.Types.ObjectId,
+        ref:"Reel"
+
+    }
+  ],
+  reel:[
+    {
+        type:mongoose.Schema.Types.ObjectId,
+        ref:"Reel"
+    }
+  ],
+  posts:[
+    {
+        type:mongoose.Schema.Types.ObjectId,
+        ref:"Post"
+    }
+  ],
+
+  story: {
+    type:mongoose.Schema.Types.ObjectId,
+    ref:"Story"
+  },
+
+
+  //  OTP Verification
+
+  resetOTP:{type:String},
+  expiresOTP:{type:Date},
+  isOTPVerified:{type:Boolean,default:false}
+},{timestamps:true});
+
+const User = model("User", UserSchema);
+export default User;
+
+
+
+
+
+
+import mongoose from "mongoose";
+
+const { Schema, model } = mongoose;
+
+const StorySchema = new Schema({
+  author: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true
+  },
+  mediaType: {
+    type: String,
+    enum: ["video", "photo"],
+    required: true
+  },
+  media: {
+    type: String,
+    required: true,
+  },
+  description: {
+    type: String,
+    required: true,
+  },
+  likes: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User"
+  }],
+  comments: [{
+    author: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User"
+    },
+    message: {
+      type: String,
+      required: true
+    }
+  }],
+  views: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User"
+  }],
+  createdAt: {
+    type: Date,  // Changed from Date() to Date
+    default: Date.now,  // Removed parentheses ()
+    expires: 86400  // Document will auto-delete after 24 hours
+  }
+});
+
+const Story = model("Story", StorySchema);
+export default Story;
+
+
+
+
+
+
+
+
+
+
+
+
+// models/User.js
+import mongoose, { Mongoose } from "mongoose";
+
+const { Schema, model } = mongoose;
+
+const ReelSchema = new Schema({
+  author: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref:"User",
+    required:true
+  },
+ 
+  media: {
+    type: String,
+    required: true,
+  },
+  description: {
+    type: String,
+    required: true,
+  },
+  
+  likes:[
+    {
+        type:mongoose.Schema.Types.ObjectId,
+        ref:"User"
+    }
+  ],
+  comments:[
+    {
+      author:
+      {
+        type:mongoose.Schema.Types.ObjectId,
+        ref:"User"
+      },
+      message:{
+        type:String,
+        required:true
+        
+      }
+    }
+  ]
+});
+
+const Reel = model("Reel", ReelSchema);
+export default Reel;
+
+
+
+
+
+// models/User.js
+import mongoose, { Mongoose } from "mongoose";
+
+const { Schema, model } = mongoose;
+
+const PostSchema = new Schema({
+  author: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref:"User",
+    required:true
+  },
+  mediaType: {
+    type: String,
+    enum:["video","photo"],
+    required:true
+  },
+  media: {
+    type: String,
+    required: true,
+  },
+  description: {
+    type: String,
+    required: true,
+  },
+  
+  likes:[
+    {
+        type:mongoose.Schema.Types.ObjectId,
+        ref:"User"
+    }
+  ],
+  comments:[
+    {
+      auhtor:{  type:mongoose.Schema.Types.ObjectId,
+        ref:"User"
+      },
+      message:{
+        type:String,
+        required:true
+      }
+
+    }
+  ]
+});
+
+const Post = model("Post", PostSchema);
+export default Post;
+
+
+
+
+// models/User.js
+import mongoose, { Mongoose } from "mongoose";
+
+const { Schema, model } = mongoose;
+
+const ReelSchema = new Schema({
+  author: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref:"User",
+    required:true
+  },
+ 
+  media: {
+    type: String,
+    required: true,
+  },
+  description: {
+    type: String,
+    required: true,
+  },
+  
+  likes:[
+    {
+        type:mongoose.Schema.Types.ObjectId,
+        ref:"User"
+    }
+  ],
+  comments:[
+    {
+      author:
+      {
+        type:mongoose.Schema.Types.ObjectId,
+        ref:"User"
+      },
+      message:{
+        type:String,
+        required:true
+        
+      }
+    }
+  ]
+});
+
+const Reel = model("Reel", ReelSchema);
+export default Reel;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@#################################     ROUTES       ###########################################
+
+
+
+
+// routes/auth.js
+import express from 'express';
+import { getCurrentUser,editProfile, getProfile } from '../controller/user.js';
+import protect from '../middleware/authmiddleware.js';
+import {upload} from "../utils/multer.js"
+
+
+const router = express.Router();
+
+router.get('/me',protect, getCurrentUser);
+router.get("/getProfile/:username",protect,getProfile)
+router.post("/editProfile",protect,upload.single("profileImg"),editProfile)
+
+
+
+export default router;
+
+
+
+import express from 'express';
+import { 
+  uploadReel, 
+  getallReel, 
+  like, 
+  comment 
+} from '../controller/reel.js';
+import protect from '../middleware/authmiddleware.js';
+import { upload } from '../utils/multer.js';
+
+const router = express.Router();
+
+// Upload a new reel
+router.post('/upload', protect, upload.single('media'), uploadReel);
+
+// Get all reels
+router.get('/all', protect, getallReel);
+
+// Like/unlike a reel
+router.put('/like/:reelId', protect, like);
+
+// Add comment to a reel
+router.post('/comment/:reelId', protect, comment);
+
+export default router;
+
+
+
+
+import express from 'express';
+import { 
+  uploadPost, 
+  getallPost, 
+  like, 
+  comment 
+} from '../controller/post.js';
+import protect from '../middleware/authmiddleware.js';
+import { upload } from '../utils/multer.js';
+
+const router = express.Router();
+
+// Create a new post
+router.post('/upload', protect, upload.single('media'), uploadPost);
+
+// Get all posts for current user
+router.get('/all', protect, getallPost);
+
+// Like/unlike a post
+router.put('/like/:postId', protect, like);
+
+// Add comment to a post
+router.post('/comment/:postId', protect, comment);
+
+export default router;
+
+
+
+
+
+
+
+
+
+
+// routes/auth.js
+import express from 'express';
+import { signup, login, logout, sendOTP,verifyOTP,resetPassword} from '../controller/auth.js';
+
+const router = express.Router();
+
+router.post('/signup', signup);
+router.post('/login', login);
+
+router.post("/sendotp",sendOTP);
+router.post("/verifyotp",verifyOTP);
+router.post("/resetpassword",resetPassword);
+
+
+
+router.get('/logout', logout);
+
+export default router;
